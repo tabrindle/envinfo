@@ -3,11 +3,13 @@ const os = require('os');
 const utils = require('../utils');
 const path = require('path');
 
-function getFirefoxVersion(name, darvinId, winProgPath) {
+function getFirefoxVersion(name, linuxBinary, darvinId, winProgPath) {
   let firefoxVersion;
   let appPath;
   if (utils.isLinux) {
-    firefoxVersion = utils.run('firefox --version').then(v => v.replace(/^.* ([^ ]*)/g, '$1'));
+    firefoxVersion = utils
+      .run(`${linuxBinary} --version`)
+      .then(v => v.replace(/^.* ([^ ]*)/g, '$1'));
   } else if (utils.isMacOS && typeof darvinId === 'string' && darvinId) {
     firefoxVersion = utils.getDarwinApplicationVersion(darvinId);
   } else if (utils.isWindows && typeof winProgPath === 'string' && winProgPath) {
@@ -138,6 +140,7 @@ module.exports = {
     utils.log('trace', 'getFirefoxInfo');
     return getFirefoxVersion(
       'Firefox',
+      'firefox',
       utils.browserBundleIdentifiers.Firefox,
       'Mozilla Firefox/firefox.exe'
     );
@@ -147,6 +150,7 @@ module.exports = {
     utils.log('trace', 'getFirefoxDeveloperEditionInfo');
     return getFirefoxVersion(
       'Firefox Developer Edition',
+      'firefox-developer-edition',
       utils.browserBundleIdentifiers['Firefox Developer Edition'],
       'Firefox Developer Edition/firefox.exe'
     );
